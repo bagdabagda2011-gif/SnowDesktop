@@ -11,5 +11,6 @@ ctest --test-dir build --output-on-failure || exit /b 1
 set "out=portable"
 if /i "%~1"=="release" set "out=dist\SnowDesktop-v0.1.0-x64"
 if not exist "%out%" mkdir "%out%" || exit /b 1
-for %%f in (build\SnowDesktop.exe README.md TESTS.md) do copy /y "%%f" "%out%\" || exit /b 1
+for %%f in (build\SnowDesktop.exe TESTS.md) do copy /y "%%f" "%out%\" || exit /b 1
+copy /y docs\portable.md "%out%\README.md" || exit /b 1
 exit /b 0

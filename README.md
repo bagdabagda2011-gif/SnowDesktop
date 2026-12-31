@@ -1,59 +1,113 @@
-# SnowDesktop · Windows x64
+<p align="center">
+  <img src="docs/assets/banner.png" width="100%" alt="SnowDesktop • Interactive snow for Windows">
+</p>
 
-SnowDesktop — интерактивный снег для рабочего стола Windows. Собирайте снежки из сугробов, бросайте их в значки и стройте снеговиков.
+<p align="center">
+  <strong>English · <a href="README.ru.md">Русский</a></strong>
+</p>
 
-**Версия 0.1.0, предварительный выпуск.** Скачайте SnowDesktop-v0.1.0-x64.zip в разделе Releases, распакуйте архив и запустите **SnowDesktop.exe**. Исполняемый файл не подписан цифровым сертификатом. Для сверки с SHA256SUMS.txt выполните `Get-FileHash .\SnowDesktop-v0.1.0-x64.zip` в PowerShell.
+<p align="center">
+  <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/download/v0.1.0/SnowDesktop-v0.1.0-x64.zip"><strong>↓ Download for Windows x64 · ZIP</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/tag/v0.1.0">Pre-release v0.1.0</a>
+  &nbsp; · &nbsp; <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/download/v0.1.0/SHA256SUMS.txt">SHA-256</a>
+</p>
 
-Установка, интернет и права администратора не нужны. По умолчанию снег виден на рабочем столе, поверх значков и за обычными окнами. Откройте рабочий стол через Win+D. Найдите синюю снежинку в области уведомлений, при необходимости под стрелкой скрытых значков.
+**SnowDesktop** brings falling snow to your Windows desktop. Let it settle on icons and pile up above the taskbar. Roll a snowball through a drift, toss it at a shortcut, or stack three snowballs to build a snowman.
 
-Левый щелчок по снежинке открывает настройки. Правый открывает меню с паузой, очисткой, переключением режима и выходом. Повторный запуск открывает окно настроек. Закрытие настроек оставляет снег на рабочем столе.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/roll.gif" width="100%" alt="A rolling snowball leaves a track and knocks over a snowman"></td>
+    <td width="50%"><img src="docs/assets/icon.gif" width="100%" alt="A snowball sticks to the icon, then the snow is brushed off"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Roll and throw</strong></td>
+    <td align="center"><strong>Splatter and clear</strong></td>
+  </tr>
+</table>
 
-## Первый снежок
+<sub>Both clips use the SnowDesktop engine in a test scene with a custom backdrop and a sample icon. Your wallpaper and shortcut images stay unchanged.</sub>
 
-1. Для быстрого накопления выберите «Снегопад» → «Сильный снегопад» и установите «Физика» → «Накопление» на 300–400 %. Дайте снегу собраться над панелью задач.
-2. Зажмите Shift, наведите указатель внутрь сугроба, нажмите левую кнопку и проведите вдоль него. Объём кома растёт за счёт материала из образовавшейся канавки.
-3. Не отпуская кнопку, поднимите ком. Сделайте короткий взмах в сторону **видимого** значка и отпустите кнопку до контакта. Для скорости учитывается примерно последняя десятая доля секунды. Слишком медленный бросок оседает на опоре.
-4. Очистите значок сочетанием Shift + ПКМ. Для снеговика сделайте три кома. Поставьте меньший на больший ближе к центру. Перед отпусканием на мгновение остановите мышь.
+## Getting started
 
-| Управление по умолчанию | Действие |
+1. Download the ZIP above, extract it and run **SnowDesktop.exe**. No installation, administrator privileges or internet connection are required. The executable is unsigned. To verify the download, compare `Get-FileHash .\SnowDesktop-v0.1.0-x64.zip` in PowerShell with the linked SHA-256 file.
+2. Press **Win + D** to see the desktop. By default, snow falls behind ordinary windows. To let it settle on their top edges, switch to **Поверх окон** in the tray menu.
+3. Find the blue snowflake in the system tray, including the hidden icons menu. Left-click for settings. Right-click to pause, clear the snow, switch modes or quit. Closing settings leaves the snow running.
+
+**The app interface is in Russian.** To build a drift quickly, open **Снегопад** (Snowfall), choose **Сильный снегопад** (Heavy snow), then set **Физика → Накопление** (Physics → Accumulation) to 300–400%.
+
+## Make your first snowball
+
+Hold **Shift** and press the left mouse button inside a drift. Drag along the snow to collect it. The ball grows as it cuts a channel through the drift. Lift it clear, flick toward a visible icon and release **before** contact. The throw uses roughly the last tenth of a second of mouse movement.
+
+To build a snowman, place a smaller ball near the center of a larger one. Hold still briefly before releasing. Repeat with a third, smaller ball.
+
+| Default input | Action |
 | --- | --- |
-| Движение мыши | Воздушный поток и борозды |
-| Shift + ЛКМ | Сбор, подъём и повторный захват |
-| Отпустить ЛКМ | Бросок или укладка |
-| Shift + ПКМ | Сбросить снег с опоры |
-| Ctrl + Shift + ЛКМ | Лопата |
-| Ctrl + Alt + S | Переключить интерактивность |
+| Move the pointer | Stir falling snow and carve tracks |
+| Shift + left drag | Gather snow, lift a ball or pick it up again |
+| Release the left button | Throw or place the ball |
+| Shift + right-click | Brush snow off an object |
+| Ctrl + Shift + left drag | Shovel snow |
+| Ctrl + Alt + S | Toggle interaction |
 
-В разделе «Управление» доступны другие сочетания. Если для сбора задана правая кнопка, очистка переходит на левую. Когда для нужного действия нет снега, щелчок получает Windows. В режиме «Поверх окон» специальные сочетания могут сработать и над приложением, если в точке действия есть снег. Для работы с файлами можно отключить интерактивность.
+Change bindings under **Управление** (Controls). If you choose the right button for rolling, the left button clears snow. Unused clicks pass through to Windows. In the above-windows mode, a snow gesture can take priority over an application shortcut where snow is present. Toggle interaction off when working with files.
 
-## Возможности
+<details>
+<summary><strong>Settings preview and menu translations</strong></summary>
 
-- Прозрачное окно Win32, DirectComposition, Direct3D 11, процедурные шейдеры HLSL и пакетный вывод через DrawInstanced. Выбор энергоэкономичного адаптера через DXGI.
-- Мелкая пыль, пушистые хлопья, кристаллы, вращение, планы глубины, порывы и покачивание. Пять погодных пресетов и пользовательские параметры.
-- Фиксированный шаг 120 Гц, вывод с поправкой на остаток шага, поле высот, перенос по склону, осыпание, таяние, ограничение высоты. До 48 комов и 2048 вторичных частиц. Материал падает при потере опоры.
-- Координаты и имена разбора элементов через COM Shell IFolderView2. Обновление по событиям и периодическая сверка. В режиме поверх окон используются видимые рамки DWM и порядок окон. Изображения, обои и файлы не меняются.
-- Снеговики с аксессуарами, взаимодействие комов, прилипание и разлёт снега. Настройки графики, физики, управления и диагностики.
-- Лимит в покое 25 FPS, на батарее 20 FPS, при движении над снегом действует выбранный максимум. Пауза при полноэкранном окне. Нажмите «Производительность» для настройки. Внизу настроек выводятся FPS, средний интервал кадров и счётчики.
+![Snowfall controls in the Russian settings window](docs/assets/settings.png)
 
-## Данные и завершение
+| Menu | What you can change |
+| --- | --- |
+| Общие · General | Desktop or above-windows mode, display, start with Windows |
+| Снегопад · Snowfall | Five weather presets, custom flake size, count, wind and turbulence |
+| Физика · Physics | Gravity, density, stickiness, depth, accumulation and melting |
+| Взаимодействие · Interaction | Throw strength, pointer sensitivity and interaction toggle |
+| Внешний вид · Appearance | Snowman accessories and graphics quality |
+| Производительность · Performance | Frame cap, battery saver, fullscreen pause and diagnostics |
+| Управление · Controls | Mouse buttons, modifier keys and hotkey |
 
-Программа переносится одним EXE. Пользовательские настройки и журнал последнего запуска хранятся отдельно в `%LOCALAPPDATA%\SnowDesktop`. Состояние снега между запусками не сохраняется. Автозапуск выключен по умолчанию. При его включении создаётся значение SnowDesktop в HKCU\Software\Microsoft\Windows\CurrentVersion\Run. Перед переносом программы отключите автозапуск, затем включите заново по новому пути. Для завершения выберите «Выход» в трее.
+</details>
 
-## Сборка и тесты
+## How it works
 
-Нужны Visual Studio с компонентами разработки классических приложений C++, MSVC x64, Windows SDK, CMake и Ninja. Сборка выполнялась на Visual Studio 18 Community. Из каталога исходников запустите `build.bat`. Он собирает Release, выполняет CTest и копирует приложение в portable. Перед пересборкой выйдите из запущенной переносной копии. Команда `build.bat release` собирает отдельную копию в dist, не затрагивая работающий EXE.
+- **Rendering.** A transparent Win32 window uses DirectComposition, Direct3D 11 and instanced HLSL shaders. Flakes vary in shape, depth, rotation and drift. DXGI requests a low-power adapter.
+- **Physics.** A fixed 120 Hz step drives particles, snowballs and height fields. Steep slopes shed material. Snow falls when its support disappears. The simulation supports up to 48 snowballs and 2,048 secondary particles.
+- **Windows integration.** Shell COM interfaces supply real icon positions and identities. Window events and DWM bounds track visible surfaces. The app draws its own overlay without editing desktop files.
+- **Power use.** The default caps are 25 FPS at rest, 60 FPS during interaction and 20 FPS on battery. Fullscreen applications can pause the simulation. Diagnostics show the frame interval and object counts.
 
-- `build\PhysicsTests.exe` выполняет автономные проверки.
-- `build\PhysicsTests.exe --shell` дополнительно проверяет бросок на текущей раскладке. Требует видимых значков и свободного пространства для броска. Не двигает мышь или файлы.
-- `SnowDesktop.exe --check-graphics` проверяет инициализацию графики и отрисовку кадра в скрытом окне без доступа к настройкам и регистрации обработчиков ввода. Код 0 означает успех.
-- `SnowDesktop.exe --settings` сразу открывает настройки.
-- `SnowDesktop.exe --profile` запускает 36-секундный тест с автоматическим движением внутри модели во второй половине. В этом запуске отключается автопауза. Для теста без ограничения батареи используйте `--profile-full`. Перед тестом завершите обычный экземпляр.
-- `build\SnowReview.exe` сохраняет в существующую папку qa 150 кадров 640×360 BGRA без содержимого рабочего стола. Видеозапись стенда показывает реальную симуляцию на однотонном фоне.
+In one 36-second run at 1920×1080 on Intel UHD, the app used about **56 MiB** of working memory and rendered **25 FPS at rest** and **59–60 FPS during simulated motion**. Battery limiting was disabled for that run. See the [raw measurements](Measurements.txt) and [test notes in Russian](TESTS.md) for scope and limitations.
 
-## Известные ограничения
+## Local data
 
-- Проверено на одном экране 1920×1080, масштаб 100 %. Доступен один монитор или все сразу. Для всех экранов используется общий прямоугольник, поэтому в разрывах между дисплеями снег может пропадать. Ограничение текстуры D3D11 составляет 16384 пикселя по каждой оси.
-- Геометрия картинки рассчитывается по положению Shell, размеру и отступу с учётом DPI. Прозрачные поля внутри конкретного рисунка и нестандартные оболочки могут дать зазор. Имя разбора меняется при переименовании. Осыпание в этом случае заменяет перенос. Сверка Shell может запаздывать.
-- Границы окон и перекрытия приближены прямоугольниками. Учитываются верхние грани обычных окон, без боковых и нижних стенок. Полупрозрачность, скругления, системные панели и отдельные служебные окна обрабатываются упрощённо. Полноэкранное видео также может включить паузу.
-- Для значков проверяется весь отрезок движения диска, для столкновений комов друг с другом используются адаптивные подшаги. При экстремальных скоростях и очень маленьких радиусах возможны погрешности. Излишек у предельной высоты нижнего сугроба теряется. Снеговики соединяются при устойчивом контакте. Аксессуары следуют за конструкцией без отдельных физических тел.
-- Смена монитора, пересоздание графики и восстановление оболочки сбрасывают текущий снег. Не проверены несколько физических мониторов, разные DPI, перезапуск Explorer, длительная работа, все варианты Win+D и отдельный запуск в Windows 10. Подробности и результаты см. в TESTS.md.
+The executable runs on its own. Preferences and the latest session log live in `%LOCALAPPDATA%\SnowDesktop`. Snow resets between sessions. Optional startup is off by default. Enabling it creates a SnowDesktop value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Disable startup before moving the executable, then enable it again at its new location.
+
+## Build and test
+
+Use Visual Studio with Desktop development with C++, the x64 MSVC toolchain, Windows SDK, CMake and Ninja. The release was built with Visual Studio 18 Community.
+
+```bat
+build.bat
+```
+
+This builds Release, runs CTest and copies the portable files to `portable\`. Close any running copy from that directory before rebuilding. Use `build.bat release` to package a separate copy under `dist\`.
+
+| Command | What it does |
+| --- | --- |
+| `build\PhysicsTests.exe` | Run standalone physics and startup-entry tests |
+| `build\PhysicsTests.exe --shell` | Simulate a throw using the current desktop layout. Requires visible icons and space for a throw. Does not move the pointer or files |
+| `SnowDesktop.exe --check-graphics` | Render one hidden frame without loading preferences or registering input hooks. Exit code 0 means success |
+| `SnowDesktop.exe --settings` | Open settings at launch |
+| `SnowDesktop.exe --profile` | Run for 36 seconds with simulated motion in the second half and fullscreen pause disabled |
+| `SnowDesktop.exe --profile-full` | Also disable the battery cap for this run. Exit the normal instance before profiling |
+| `build\SnowReview.exe` | Write 150 raw 640×360 BGRA frames to an existing `qa\` directory, without capturing the desktop |
+
+## Known limits
+
+- Tested on one 1920×1080 display at 100% scale. You can select one monitor or all of them. Gaps in multi-monitor layouts can hide snow. The shared render surface is limited to 16,384 pixels per axis.
+- Icon geometry is estimated from Shell coordinates, size and DPI. Internal transparent margins and custom shells can cause gaps. Renaming an item can dislodge snow. Shell updates may lag.
+- Window occlusion uses rectangles and only the top edges support snow. Rounded corners, translucent windows and utility panels are approximate. Fullscreen video may trigger automatic pause.
+- Icon impacts use swept disk tests. Ball pairs use adaptive substeps, which can lose precision at extreme speeds. Excess snow above the floor depth limit is discarded. Accessories follow the snowman without separate rigid bodies.
+- Changing displays, rebuilding graphics or restoring the shell resets the snow. Mixed DPI, Explorer restarts, extended sessions, Windows 10 and all Win+D scenarios still need broader testing.
+
+[Release notes](CHANGELOG.md) · [Security and privacy](SECURITY.md) · [Report an issue](https://github.com/bagdabagda2011-gif/SnowDesktop/issues) · [Logo](docs/assets/logo.svg)
