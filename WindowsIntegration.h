@@ -19,17 +19,24 @@
 #include <stdexcept>
 using Microsoft::WRL::ComPtr;
 using namespace std;
-inline void check(HRESULT hr){if(FAILED(hr)) throw hr;}
-inline HWND shellHost(){
- HWND root=nullptr;
- while((root=FindWindowEx(nullptr,root,nullptr,nullptr))){
- if(FindWindowEx(root,nullptr,L"SHELLDLL_DefView",nullptr))return root;
- }
- return GetShellWindow();
+inline void check(HRESULT hr) {
+    if (FAILED(hr))
+        throw hr;
 }
-inline HWND iconsView(){
- auto view=FindWindowEx(shellHost(),nullptr,L"SHELLDLL_DefView",nullptr);
- return view?FindWindowEx(view,nullptr,L"SysListView32",nullptr):nullptr;
+inline HWND shellHost() {
+    HWND root = nullptr;
+    while ((root = FindWindowEx(nullptr, root, nullptr, nullptr))) {
+        if (FindWindowEx(root, nullptr, L"SHELLDLL_DefView", nullptr))
+            return root;
+    }
+    return GetShellWindow();
 }
-struct Box{wstring id;float x,y,w,h;int kind;};
-
+inline HWND iconsView() {
+    auto view = FindWindowEx(shellHost(), nullptr, L"SHELLDLL_DefView", nullptr);
+    return view ? FindWindowEx(view, nullptr, L"SysListView32", nullptr) : nullptr;
+}
+struct Box {
+    wstring id;
+    float x, y, w, h;
+    int kind;
+};

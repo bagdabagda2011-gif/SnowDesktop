@@ -6,9 +6,11 @@ for /f "usebackq tokens=*" %%v in (`"%ProgramFiles(x86)%\Microsoft Visual Studio
 if not defined VS exit /b 1
 call "%VS%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 >nul || exit /b 1
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
-cmake --build build || exit /b 1
+cmake --build build --parallel 2 || exit /b 1
 ctest --test-dir build --output-on-failure || exit /b 1
 if not exist portable mkdir portable
-copy /y build\SnowDesktop.exe portable
+copy /y build\SnowDesktop.exe portable || exit /b 1
 if exist README.md copy /y README.md portable
 
+
+if exist TESTS.md copy /y TESTS.md portable

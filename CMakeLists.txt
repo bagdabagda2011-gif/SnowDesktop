@@ -12,3 +12,7 @@ set_source_files_properties(Application.cpp PROPERTIES OBJECT_DEPENDS "${headers
 add_executable(PhysicsTests Tests.cpp)
 set_source_files_properties(Tests.cpp PROPERTIES OBJECT_DEPENDS "${headers}")
 add_test(NAME physics COMMAND PhysicsTests)
+add_executable(SnowReview Review.cpp)
+target_link_libraries(SnowReview PRIVATE dcomp d3d11 dxgi d3dcompiler)
+set_source_files_properties(Review.cpp PROPERTIES OBJECT_DEPENDS "${headers}")
+target_link_libraries(PhysicsTests PRIVATE ole32 shell32 oleaut32 shlwapi uuid dwmapi)
