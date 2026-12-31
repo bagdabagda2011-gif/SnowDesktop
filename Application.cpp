@@ -1,4 +1,4 @@
-#include "DesktopIconTracker.h"
+#include "WindowTracker.h"
 #include "SnowSimulation.h"
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int){
  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);CoInitialize(nullptr);
@@ -6,7 +6,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int){
  try{
  WNDCLASS wc{};wc.lpfnWndProc=DefWindowProc;wc.hInstance=inst;wc.lpszClassName=L"SnowLayer";RegisterClass(&wc);
  RECT bounds{0,0,1920,1080};Settings cfg;Renderer r;r.setup(bounds,false);
- SnowSimulation sim(cfg,bounds);auto icons=readIcons();for(auto& o:icons)fprintf(stderr,"%d %d %.9ls\n",int(o.x),int(o.y),o.id.starts_with(L"::")?o.id.c_str():L"-");icons.push_back({L"floor",0,1032,1920,1,0});sim.sync(icons);sim.populate();
+ SnowSimulation sim(cfg,bounds);WindowTracker tracker;tracker.reset(cfg);auto icons=tracker.scan(true);fprintf(stderr,"windows %zu\n",count_if(icons.begin(),icons.end(),[](auto& b){return b.kind==2;}));for(auto& o:icons)fprintf(stderr,"%d %d %.9ls\n",int(o.x),int(o.y),o.id.starts_with(L"::")?o.id.c_str():L"-");sim.sync(icons);sim.populate();
  for(int i=0;i<2400;i++){sim.snowfall(1.f/120);if(i%4==0)sim.settle(1.f/30);}
  for(auto& b:icons)if(b.x==icons[0].x&&b.y==icons[0].y){
  fprintf(stderr,"bin %.0f %.0f\n",b.x,b.y);fflush(stderr);
@@ -16,3 +16,4 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int){
  }catch(HRESULT hr){fprintf(stderr,"error %lx",hr);}
  CoUninitialize();return 0;
 }
+
