@@ -1,19 +1,122 @@
 #include "WindowTracker.h"
-#include "SnowSimulation.h"
-int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int){
- SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);CoInitialize(nullptr);
- FILE*f;freopen_s(&f,"probe.log","w",stderr);
+#include "InputManager.h"
+#include "PerformanceMonitor.h"
+#include "Panel.h"
+#include <memory>
+struct Application{
+ Settings cfg;
+ WindowTracker tracker;
+ Panel panel{nullptr,nullptr,cfg};
+ TrayManager tray;
+ PerformanceMonitor perf;
+ unique_ptr<Renderer> renderer;
+ unique_ptr<SnowSimulation> sim;
+ unique_ptr<InputManager> input;
+ bool paused=false,reset=true,save=false,game=false,battery=false,quit=false;
+ UINT taskbar=RegisterWindowMessage(L"TaskbarCreated");
+ inline static Application* app{};
+ void monitors(){
+ auto& f=fields[Monitor];f.options.resize(1);
+ for(auto& d:displays())f.options.push_back(L"Экран "+to_wstring(f.options.size())+L"   "+to_wstring(d.bounds.right-d.bounds.left)+L" × "+to_wstring(d.bounds.bottom-d.bounds.top));
+ f.hi=int(f.options.size())-1;}
+ void hotkey(){
+ UnregisterHotKey(panel.h,1);int key[]={'S','N',VK_F8};
+ panel.hotOK=cfg[Hot]==3||RegisterHotKey(panel.h,1,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,key[cfg[Hot]]);}
+ void change(int key){
+ if(key<0)return;
+ if(key==Startup)startup(cfg,true);if(key==Hot)hotkey();
+ if(key==Monitor)reset=true;
+ if(key==Mode&&renderer){renderer->order(cfg[Mode]);tracker.dirty=true;}
+ save=true;InvalidateRect(panel.h,nullptr,FALSE);}
+ void command(int id){
+ if(id==1){ShowWindow(panel.h,SW_SHOWNORMAL);SetForegroundWindow(panel.h);}
+ if(id==2)paused=!paused;
+ if(id==3&&sim){sim->held=-1;sim->balls.clear();sim->dust.clear();sim->shelves.clear();sim->sync(tracker.scan(cfg[Mode]));sim->snow.clear();renderer->present();}
+ if(id==4){cfg[Mode]^=1;change(Mode);}
+ if(id==5){cfg[Interact]^=1;change(Interact);}
+ if(id==6)quit=true;}
+ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ auto& a=*app;auto& p=a.panel;
+ if(m==a.taskbar){a.tray.install();a.reset=true;return 0;}
+ switch(m){
+ case WM_ERASEBKGND:return 1;
+ case WM_PAINT:p.paint(h);return 0;
+ case WM_APP+9:a.quit=true;return 0;case WM_CLOSE:ShowWindow(h,SW_HIDE);return 0;
+ case WM_QUERYENDSESSION:return TRUE;
+ case WM_ENDSESSION:if(w)a.quit=true;return 0;
+ case WM_HOTKEY:a.command(5);return 0;
+ case WM_DISPLAYCHANGE:a.monitors();a.reset=true;return 0;
+ case WM_SETTINGCHANGE:if(w==SPI_SETWORKAREA)a.reset=true;break;
+ case WM_DPICHANGED:if(h==p.h){RECT r=*(RECT*)l;SetWindowPos(h,nullptr,r.left,r.top,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);p.resize();}return 0;
+ case WM_LBUTTONDOWN:a.change(p.click(GET_X_LPARAM(l),GET_Y_LPARAM(l),false));return 0;
+ case WM_MOUSEMOVE:if(p.drag>=0)a.change(p.click(GET_X_LPARAM(l),GET_Y_LPARAM(l),true));return 0;
+ case WM_LBUTTONUP:case WM_CAPTURECHANGED:p.drag=-1;if(GetCapture()==h)ReleaseCapture();return 0;
+ case WM_KEYDOWN:if(w==VK_ESCAPE)ShowWindow(h,SW_HIDE);return 0;
+ case trayMessage:if(l==WM_LBUTTONUP)a.command(1);if(l==WM_RBUTTONUP)a.command(a.tray.menu(a.paused,a.cfg));return 0;}
+ return DefWindowProc(h,m,w,l);}
+ void create(HINSTANCE inst){
+ app=this;monitors();config(cfg,false);startup(cfg,false);
+ WNDCLASS wc{};wc.hInstance=inst;wc.lpfnWndProc=DefWindowProc;wc.lpszClassName=L"SnowLayer";RegisterClass(&wc);
+ wc.lpfnWndProc=proc;wc.lpszClassName=L"SnowPanel";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClass(&wc);
+ panel.h=CreateWindowEx(WS_EX_TOOLWINDOW,wc.lpszClassName,L"SnowDesktop",WS_CAPTION|WS_SYSMENU,80,60,820,610,nullptr,nullptr,inst,nullptr);
+ if(!panel.h)throw E_FAIL;
+ BOOL dark=TRUE;DwmSetWindowAttribute(panel.h,20,&dark,sizeof dark);panel.resize();
+ panel.hud=CreateWindowEx(WS_EX_TOOLWINDOW|WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOPMOST,wc.lpszClassName,L"",WS_POPUP,12,12,490,38,nullptr,nullptr,inst,nullptr);
+ SetLayeredWindowAttributes(panel.hud,0,222,LWA_ALPHA);hotkey();tray.init(panel.h);}
+ void rebuild(){
+ input.reset();renderer.reset();
+ auto bounds=tracker.reset(cfg);
+ renderer=make_unique<Renderer>();renderer->setup(bounds,cfg[Mode]);
+ sim=make_unique<SnowSimulation>(cfg,bounds);sim->sync(tracker.scan(cfg[Mode]));
+ input=make_unique<InputManager>(*sim);reset=false;}
+ void run(wstring args){
+ using namespace chrono;using Clock=steady_clock;
+ ULONGLONG checkAt=0,scanAt=0,iconsAt=0,busy=0;
+ auto before=Clock::now();int failures=0;
+ if(args==L"--settings")command(1);
+ while(!quit){
+ MSG msg;while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){TranslateMessage(&msg);DispatchMessage(&msg);}
+ if(quit)break;
  try{
- WNDCLASS wc{};wc.lpfnWndProc=DefWindowProc;wc.hInstance=inst;wc.lpszClassName=L"SnowLayer";RegisterClass(&wc);
- RECT bounds{0,0,1920,1080};Settings cfg;Renderer r;r.setup(bounds,false);
- SnowSimulation sim(cfg,bounds);WindowTracker tracker;tracker.reset(cfg);auto icons=tracker.scan(true);fprintf(stderr,"windows %zu\n",count_if(icons.begin(),icons.end(),[](auto& b){return b.kind==2;}));for(auto& o:icons)fprintf(stderr,"%d %d %.9ls\n",int(o.x),int(o.y),o.id.starts_with(L"::")?o.id.c_str():L"-");sim.sync(icons);sim.populate();
- for(int i=0;i<2400;i++){sim.snowfall(1.f/120);if(i%4==0)sim.settle(1.f/30);}
- for(auto& b:icons)if(b.x==icons[0].x&&b.y==icons[0].y){
- fprintf(stderr,"bin %.0f %.0f\n",b.x,b.y);fflush(stderr);
- sim.balls.push_back({b.x+24,b.y+77,970,0,-630});}
- for(int i=0;i<120;i++){MSG msg;while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE))DispatchMessage(&msg);
- sim.advance(1./30);sim.draw(r);r.present();Sleep(30);}
- }catch(HRESULT hr){fprintf(stderr,"error %lx",hr);}
- CoUninitialize();return 0;
-}
+ if(reset)rebuild();
+ auto now=GetTickCount64();
+ if(now>=checkAt){
+ checkAt=now+650;game=cfg[PauseGame]&&fullscreen();
+ SYSTEM_POWER_STATUS status{};battery=cfg[Battery]&&GetSystemPowerStatus(&status)&&status.ACLineStatus==0;
+ if(save&&panel.drag<0){config(cfg,true);save=false;}
+ if(game)ShowWindow(renderer->hwnd,SW_HIDE);else renderer->order(cfg[Mode]);
+ if(cfg[Stats]&&!game){SetWindowPos(panel.hud,HWND_TOPMOST,renderer->x+12,renderer->y+12,panel.px(490),panel.px(38),SWP_SHOWWINDOW|SWP_NOACTIVATE);}
+ else ShowWindow(panel.hud,SW_HIDE);}
+ input->enabled=!paused&&!game;
+ if(now>=iconsAt){iconsAt=now+3500;tracker.iconsDirty=tracker.dirty=true;}
+ if(!game&&now>=scanAt&&(tracker.iconsDirty||(cfg[Mode]&&tracker.dirty))){
+ scanAt=now+(tracker.iconsDirty?280:65);sim->sync(tracker.scan(cfg[Mode]));}
+ auto start=Clock::now();double dt=clamp(duration<double>(start-before).count(),.0001,.15);before=start;
+ if(!game&&!paused){
+ if(input->poll(float(dt)))busy=now+900;
+ sim->advance(dt);sim->draw(*renderer);renderer->present();failures=0;
+ if(perf.tick(*sim)){panel.stats=perf.value;InvalidateRect(panel.h,nullptr,FALSE);InvalidateRect(panel.hud,nullptr,FALSE);}}
+ else panel.stats=L"Пауза";
+ int fps=min(cfg[Fps],battery?20:now<busy?120:25);
+ double delay=paused||game?180:1000./fps-duration<double,milli>(Clock::now()-start).count();
+ auto deadline=start+milliseconds(int(ceil(max(1.,delay)+duration<double,milli>(Clock::now()-start).count())));
+ do{
+ auto ms=duration<double,milli>(deadline-Clock::now()).count();if(ms<=0||quit)break;
+ if(MsgWaitForMultipleObjectsEx(0,nullptr,DWORD(ceil(ms)),QS_ALLINPUT,MWMO_INPUTAVAILABLE)==WAIT_TIMEOUT)break;
+ while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){TranslateMessage(&msg);DispatchMessage(&msg);}
+ }while(!reset);
+ }catch(HRESULT hr){fprintf(stderr,"DirectX %lx\n",hr);if(++failures>3)throw;reset=true;Sleep(200);}
+ }
+ if(save)config(cfg,true);UnregisterHotKey(panel.h,1);input.reset();renderer.reset();DestroyWindow(panel.hud);DestroyWindow(panel.h);}
+};
+int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR args,int){
+ SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+ HANDLE mutex=CreateMutex(nullptr,FALSE,L"Local\\SnowDesktop_1");
+ if(GetLastError()==ERROR_ALREADY_EXISTS){HWND h=FindWindow(L"SnowPanel",L"SnowDesktop");if(h){ShowWindowAsync(h,SW_SHOW);SetForegroundWindow(h);}return 0;}
+ CoInitialize(nullptr);FILE* log{};auto path=folder()/L"events.log";
+ _wfreopen_s(&log,path.c_str(),L"w",stderr);
+ int result=0;
+ try{Application a;a.create(inst);a.run(args);}
+ catch(...){result=1;MessageBox(nullptr,L"Ошибка запуска. Журнал находится в %LOCALAPPDATA%\\SnowDesktop.",L"SnowDesktop",MB_ICONERROR);}
+ CoUninitialize();if(mutex)CloseHandle(mutex);return result;}
 

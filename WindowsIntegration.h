@@ -1,5 +1,6 @@
 #pragma once
 #include <windows.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <exdisp.h>
@@ -31,3 +32,4 @@ inline HWND iconsView(){
  return view?FindWindowEx(view,nullptr,L"SysListView32",nullptr):nullptr;
 }
 struct Box{wstring id;float x,y,w,h;int kind;};
+
