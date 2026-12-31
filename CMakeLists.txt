@@ -9,3 +9,6 @@ target_link_libraries(SnowDesktop PRIVATE dcomp d3d11 dxgi d3dcompiler dwmapi sh
 enable_testing()
 file(GLOB headers CONFIGURE_DEPENDS "*.h")
 set_source_files_properties(Application.cpp PROPERTIES OBJECT_DEPENDS "${headers}")
+add_executable(PhysicsTests Tests.cpp)
+set_source_files_properties(Tests.cpp PROPERTIES OBJECT_DEPENDS "${headers}")
+add_test(NAME physics COMMAND PhysicsTests)
