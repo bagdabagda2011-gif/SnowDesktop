@@ -26,4 +26,8 @@ SnowSimulation c(cfg,{0,0,800,620});c.sync({icon,floorBox});
  verify(c.balls.empty()&&!c.shelves[0].stains.empty()&&abs(total(c)-90)<.02,"high speed icon and fragments");
  icon.x+=140;c.sync({icon,floorBox});verify(!c.shelves[0].stains.empty()&&abs(total(c)-90)<.02,"moving icon");
  c.clean(c.shelves[0]);verify(c.shelves[0].stains.empty()&&abs(total(c)-90)<.02,"clean");
+SnowSimulation man(cfg,{0,0,800,620});man.sync({floorBox});
+ man.balls={{400,570,3251},{400,518,1749},{400,481,813}};man.advance(.5);
+ verify(man.balls[2].level==3,"stack three balls");
+ man.sync({});man.advance(.1);verify(man.balls[2].level==0,"lose support");
 }

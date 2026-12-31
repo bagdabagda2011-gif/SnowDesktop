@@ -1,7 +1,7 @@
 #pragma once
-#include "SnowballPhysics.h"
-struct SnowSimulation:SnowballPhysics{
- using SnowballPhysics::SnowballPhysics;
+#include "SnowmanSystem.h"
+struct SnowSimulation:SnowmanSystem{
+ using SnowmanSystem::SnowmanSystem;
  static constexpr double step=1./120;
  double remainder=0;int ticks=0;
  float mx=-500,my=-500,wx=0,wy=0;
@@ -22,7 +22,7 @@ struct SnowSimulation:SnowballPhysics{
  for(auto& p:snow){float dx=p.x-mx,dy=p.y-my,d=dx*dx+dy*dy;if(d>8100)continue;
  float k=(1-d/8100)*dt*620;p.vx+=k*(wx+dx*.018f*abs(wy));p.vy+=k*(wy+dy*.018f*abs(wx));}
  wx*=.91f;wy*=.91f;}
- snowfall(dt);if(++ticks%4==0)settle(dt*4);physics(dt);remainder-=step;
+ snowfall(dt);if(++ticks%4==0)settle(dt*4);physics(dt);assemble();remainder-=step;
  }}
- void draw(Renderer& r){float lead=float(remainder);drifts(r);stains(r);spheres(r,lead);flakes(r,lead);}
+ void draw(Renderer& r){float lead=float(remainder);drifts(r);stains(r);spheres(r,lead);decorate(r,lead);flakes(r,lead);}
 };
