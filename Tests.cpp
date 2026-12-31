@@ -1,4 +1,4 @@
-#include "SnowAccumulation.h"
+#include "SnowSimulation.h"
 #include <cstdlib>
 void verify(bool ok,const char* name){if(!ok){printf("FAIL %s\n",name);exit(1);}printf("OK %s\n",name);}
 float total(SnowAccumulation& s){float m=0;for(auto& b:s.shelves){for(float h:b.heights)m+=h*b.pitch*s.density();for(auto& p:b.stains)m+=p.m;}for(auto& p:s.dust)m+=p.mass;return m;}
@@ -10,4 +10,15 @@ int main(){
  verify(abs(total(s)-60)<.01&&s.shelves[0].heights[5]>0,"slope and mass");
  s.sync({floorBox});verify(!s.dust.empty(),"release");for(int i=0;i<240;i++)s.snowfall(1.f/120);
  verify(abs(total(s)-60)<.01&&s.dust.empty(),"collapse and redeposit");
+cfg[Rate]=0;
+ SnowSimulation a(cfg,{0,0,800,620});a.sync({floorBox});
+ for(int i=0;i<200;i++)a.deposit(a.shelves[0],4.f*i,80);
+ verify(a.grab(100,593),"grab");a.drag(240,590);
+ verify(a.shelves[0].heights[40]<1&&abs(total(a)+a.balls[0].m-16000)<.1,"track and mass");
+ a.drag(240,350);a.release(410,-350);a.advance(.2);verify(a.balls[0].y<350,"launch");
+ for(int fps:{20,30,60,144}){
+ SnowSimulation b(cfg,{0,0,800,620});b.sync({floorBox});b.balls.push_back({240,350,200,410,-350});
+ for(int i=0;i<fps;i++)b.advance(1./fps);
+ verify(b.ticks==120&&abs(b.balls[0].x-620.5)<2,"fixed dt");
+ }
 }
