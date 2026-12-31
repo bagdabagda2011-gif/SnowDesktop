@@ -24,5 +24,5 @@ struct SnowSimulation:SnowballPhysics{
  wx*=.91f;wy*=.91f;}
  snowfall(dt);if(++ticks%4==0)settle(dt*4);physics(dt);remainder-=step;
  }}
- void draw(Renderer& r){float lead=float(remainder);drifts(r);spheres(r,lead);flakes(r,lead);}
+ void draw(Renderer& r){float lead=float(remainder);drifts(r);stains(r);spheres(r,lead);flakes(r,lead);}
 };

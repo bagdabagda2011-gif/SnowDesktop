@@ -6,11 +6,13 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR,int){
  try{
  WNDCLASS wc{};wc.lpfnWndProc=DefWindowProc;wc.hInstance=inst;wc.lpszClassName=L"SnowLayer";RegisterClass(&wc);
  RECT bounds{0,0,1920,1080};Settings cfg;Renderer r;r.setup(bounds,false);
- SnowSimulation sim(cfg,bounds);auto icons=readIcons();icons.push_back({L"floor",0,1032,1920,1,0});sim.sync(icons);sim.populate();
+ SnowSimulation sim(cfg,bounds);auto icons=readIcons();for(auto& o:icons)fprintf(stderr,"%d %d %.9ls\n",int(o.x),int(o.y),o.id.starts_with(L"::")?o.id.c_str():L"-");icons.push_back({L"floor",0,1032,1920,1,0});sim.sync(icons);sim.populate();
  for(int i=0;i<2400;i++){sim.snowfall(1.f/120);if(i%4==0)sim.settle(1.f/30);}
+ for(auto& b:icons)if(b.x==icons[0].x&&b.y==icons[0].y){
+ fprintf(stderr,"bin %.0f %.0f\n",b.x,b.y);fflush(stderr);
+ sim.balls.push_back({b.x+24,b.y+77,970,0,-630});}
  for(int i=0;i<120;i++){MSG msg;while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE))DispatchMessage(&msg);
- for(int j=0;j<4;j++){sim.snowfall(1.f/120);}sim.settle(1.f/30);sim.draw(r);
- sim.flakes(r,0);r.present();Sleep(30);}
+ sim.advance(1./30);sim.draw(r);r.present();Sleep(30);}
  }catch(HRESULT hr){fprintf(stderr,"error %lx",hr);}
  CoUninitialize();return 0;
 }

@@ -21,4 +21,9 @@ cfg[Rate]=0;
  for(int i=0;i<fps;i++)b.advance(1./fps);
  verify(b.ticks==120&&abs(b.balls[0].x-620.5)<2,"fixed dt");
  }
+SnowSimulation c(cfg,{0,0,800,620});c.sync({icon,floorBox});
+ c.balls.push_back({144,263,90,0,-4500});c.advance(.025);
+ verify(c.balls.empty()&&!c.shelves[0].stains.empty()&&abs(total(c)-90)<.02,"high speed icon and fragments");
+ icon.x+=140;c.sync({icon,floorBox});verify(!c.shelves[0].stains.empty()&&abs(total(c)-90)<.02,"moving icon");
+ c.clean(c.shelves[0]);verify(c.shelves[0].stains.empty()&&abs(total(c)-90)<.02,"clean");
 }

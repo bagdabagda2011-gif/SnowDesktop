@@ -50,6 +50,31 @@ struct SnowballPhysics:SnowAccumulation{
  for(int i=0;i<n;i++){float t=randf()*6.283f,s=randf()*235;
  spill(b.x,b.y-2,m/n,cosf(t)*s+b.vx*.12f,sinf(t)*s-95+b.vy*.06f);}
  }
+ void clean(Shelf& b){
+ for(auto& s:b.stains)spill(b.x+s.x*b.w,b.y+s.y*b.h,s.m,randf()*120-60);
+ b.stains.clear();for(int i=0;i<int(b.heights.size());i++){
+ spill(b.x+i*b.pitch,b.y+1,b.heights[i]*b.pitch*density(),randf()*90-45);
+ b.heights[i]=0;}}
+ void splat(Ball& b,Shelf& s){
+ float r=radius(b),t=atan2f(b.vy,b.vx);
+ float x=clamp((b.x-s.x)/s.w,.12f,.88f),y=clamp((b.y-s.y)/s.h,.12f,.88f);
+ float m=b.m*clamp(.31f+cfg[Stick]*.005f-r*.0008f,.25f,.85f);
+ if(s.stains.size()>=24)s.stains.front().m+=m;
+ else s.stains.push_back({x,y,m,t,randf()*6});
+ burst(b,b.m-m);b.m=0;}
+ void stains(Renderer& r){
+ for(auto& b:shelves)for(auto& s:b.stains){
+ float x=b.x+b.w*s.x,y=b.y+b.h*s.y;
+ if(!b.visible[b.cell(x)])continue;
+ float rad=min(b.w*.88f,sqrtf(s.m/density())*.95f);
+ for(int i=1;i<=11;i++){
+ float a=s.t+1.6f*sinf(i*3.7f+s.seed);
+ float d=rad*(.7f+.55f*abs(sinf(i*2+s.seed)));
+ float size=rad*(.09f+.17f*abs(cosf(i+s.seed)));
+ r.add(x+cosf(a)*d,y+sinf(a)*d,size,size,4,1,a);}
+ r.add(x+1,y+2,rad,rad,6,.32f,0,0,.1,.19,.28);
+ r.add(x,y,rad,rad,5,1,s.t,s.seed);
+ }}
  void impact(Ball& b,Shelf& s,float power){
  b.squash=.28f;
  if(power>590){burst(b,b.m);b.m=0;}
@@ -70,6 +95,9 @@ struct SnowballPhysics:SnowAccumulation{
  for(auto& s:shelves){
  if(b.x+r<s.x||b.x-r>s.x+s.w||!s.visible[s.cell(b.x)])continue;
  float top=s.top(b.x);
+ if(s.kind==1&&speed>90){
+ float dx=b.x-clamp(b.x,s.x,s.x+s.w),dy=b.y-clamp(b.y,top,s.y+s.h);
+ if(dx*dx+dy*dy<=r*r){splat(b,s);return;}}
  bool down=b.vy>=0&&b.y+r>=top&&(py+r<=top+max(3.f,r*.25f)||!s.kind);
  if(down){b.y=top-r;impact(b,s,abs(b.vy)*(1+r*.004f));return;}
  }
