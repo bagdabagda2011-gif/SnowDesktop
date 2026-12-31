@@ -1,4 +1,5 @@
 #include "SnowSimulation.h"
+#include "Preferences.h"
 #include <cstdlib>
 void verify(bool ok, const char *name) {
     if (!ok) {
@@ -53,9 +54,31 @@ int shellTest() {
     CoUninitialize();
     return 0;
 }
+void testRunEntry() {
+    // Never touch the real Run key in tests.
+    wstring path = L"Software\\SnowDesktopTest-" + to_wstring(GetCurrentProcessId()) + L"-" +
+                   to_wstring(GetTickCount64());
+    HKEY key{};
+    DWORD created{};
+    verify(RegCreateKeyEx(HKEY_CURRENT_USER, path.c_str(), 0, nullptr, REG_OPTION_VOLATILE,
+                          KEY_QUERY_VALUE | KEY_SET_VALUE, nullptr, &key, &created) == ERROR_SUCCESS &&
+               created == REG_CREATED_NEW_KEY,
+           "isolated temporary settings");
+    const wstring ours = LR"("C:\Example Folder\SnowDesktop.exe")";
+    const wstring other = LR"("D:\Another Folder\SnowDesktop.exe")";
+    bool own = updateRunEntry(key, ours, true) && readRunEntry(key, ours) == RunEntry::ours;
+    bool protectedEntry = !updateRunEntry(key, other, true) && !updateRunEntry(key, other, false) &&
+                          readRunEntry(key, ours) == RunEntry::ours;
+    bool off = updateRunEntry(key, ours, false) && readRunEntry(key, ours) == RunEntry::missing;
+    RegCloseKey(key);
+    verify(RegDeleteKey(HKEY_CURRENT_USER, path.c_str()) == ERROR_SUCCESS, "temporary settings removed");
+    verify(own && off, "enable and disable own entry");
+    verify(protectedEntry, "preserve unrelated startup command");
+}
 int main(int argc, char **argv) {
     if (argc == 2 && string(argv[1]) == "--shell")
         return shellTest();
+    testRunEntry();
     Settings cfg;
     cfg[Melt] = 0;
     Box floorBox{L"floor", 0, 600, 800, 1, 0}, icon{L"icon", 120, 200, 48, 48, 1};

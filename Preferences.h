@@ -3,16 +3,22 @@
 #include <filesystem>
 namespace fs = std::filesystem;
 inline fs::path exePath() {
-    wchar_t buf[32768];
-    GetModuleFileName(nullptr, buf, 32768);
+    wchar_t buf[32768]{};
+    DWORD n = GetModuleFileName(nullptr, buf, 32768);
+    if (!n || n >= 32768)
+        throw E_FAIL;
     return buf;
 }
 inline fs::path folder() {
     wchar_t path[MAX_PATH]{};
-    SHGetFolderPath(nullptr, CSIDL_LOCAL_APPDATA, nullptr, 0, path);
+    check(SHGetFolderPath(nullptr, CSIDL_LOCAL_APPDATA, nullptr, 0, path));
+    if (!fs::path(path).is_absolute())
+        throw E_FAIL;
     auto dir = fs::path(path) / L"SnowDesktop";
     error_code ec;
     fs::create_directories(dir, ec);
+    if (ec)
+        throw E_FAIL;
     return dir;
 }
 struct Field {
@@ -82,21 +88,44 @@ inline void config(Settings &s, bool save) {
                          fields[i].hi);
     }
 }
+enum class RunEntry { missing, ours, other };
+inline RunEntry readRunEntry(HKEY key, const wstring &cmd) {
+    wchar_t buf[32768]{};
+    DWORD size = sizeof buf, type = 0;
+    auto status =
+        RegQueryValueEx(key, L"SnowDesktop", nullptr, &type, reinterpret_cast<BYTE *>(buf), &size);
+    if (status == ERROR_FILE_NOT_FOUND)
+        return RunEntry::missing;
+    if (status != ERROR_SUCCESS || type != REG_SZ || size != (cmd.size() + 1) * sizeof(wchar_t))
+        return RunEntry::other;
+    return !memcmp(buf, cmd.c_str(), size) ? RunEntry::ours : RunEntry::other;
+}
+inline bool updateRunEntry(HKEY key, const wstring &cmd, bool enabled) {
+    auto state = readRunEntry(key, cmd);
+    if (state == RunEntry::other)
+        return false;
+    if (enabled && state == RunEntry::missing)
+        return RegSetValueEx(key, L"SnowDesktop", 0, REG_SZ, reinterpret_cast<const BYTE *>(cmd.c_str()),
+                             DWORD((cmd.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+    if (!enabled && state == RunEntry::ours)
+        return RegDeleteValue(key, L"SnowDesktop") == ERROR_SUCCESS;
+    return true;
+}
 inline void startup(Settings &s, bool write) {
+    const wstring cmd = L"\"" + exePath().wstring() + L"\"";
     HKEY key{};
-    if (RegOpenKeyEx(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0,
-                     KEY_QUERY_VALUE | (write ? KEY_SET_VALUE : 0), &key) != ERROR_SUCCESS) {
+    bool ok = RegOpenKeyEx(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0,
+                           KEY_QUERY_VALUE | (write ? KEY_SET_VALUE : 0), &key) == ERROR_SUCCESS;
+    if (ok) {
+        if (write)
+            ok = updateRunEntry(key, cmd, s[Startup] != 0);
+        s[Startup] = readRunEntry(key, cmd) == RunEntry::ours;
+        RegCloseKey(key);
+    } else
         s[Startup] = 0;
-        return;
-    }
-    wstring cmd = L"\"" + exePath().wstring() + L"\"";
-    if (write) {
-        if (s[Startup])
-            RegSetValueEx(key, L"SnowDesktop", 0, REG_SZ, (BYTE *)cmd.c_str(), DWORD((cmd.size() + 1) * 2));
-        else
-            RegDeleteValue(key, L"SnowDesktop");
-    }
-    DWORD bytes = 0;
-    s[Startup] = RegQueryValueEx(key, L"SnowDesktop", nullptr, nullptr, nullptr, &bytes) == ERROR_SUCCESS;
-    RegCloseKey(key);
+    if (write && !ok)
+        MessageBox(
+            nullptr,
+            L"Автозапуск не изменён. Проверьте права доступа и наличие записи другой копии SnowDesktop.",
+            L"SnowDesktop", MB_ICONWARNING);
 }

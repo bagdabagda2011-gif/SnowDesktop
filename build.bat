@@ -8,9 +8,8 @@ call "%VS%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 >nul || exit /b 
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
 cmake --build build --parallel 2 || exit /b 1
 ctest --test-dir build --output-on-failure || exit /b 1
-if not exist portable mkdir portable
-copy /y build\SnowDesktop.exe portable || exit /b 1
-if exist README.md copy /y README.md portable
-
-
-if exist TESTS.md copy /y TESTS.md portable
+set "out=portable"
+if /i "%~1"=="release" set "out=dist\SnowDesktop-v0.1.0-x64"
+if not exist "%out%" mkdir "%out%" || exit /b 1
+for %%f in (build\SnowDesktop.exe README.md TESTS.md) do copy /y "%%f" "%out%\" || exit /b 1
+exit /b 0

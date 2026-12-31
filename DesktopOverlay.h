@@ -20,7 +20,7 @@ struct DesktopOverlay {
         if (!IsWindowVisible(hwnd))
             ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     }
-    void init(RECT r, bool top = false) {
+    void init(RECT r, bool top = false, bool show = true) {
         x = r.left;
         y = r.top;
         w = r.right - x;
@@ -66,7 +66,8 @@ struct DesktopOverlay {
         check(visual->SetContent(swap.Get()));
         check(target->SetRoot(visual.Get()));
         check(comp->Commit());
-        order(top);
+        if (show)
+            order(top);
     }
     ~DesktopOverlay() {
         if (hwnd)

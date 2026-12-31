@@ -11,8 +11,8 @@ struct Renderer : DesktopOverlay {
     ComPtr<ID3D11VertexShader> vs;
     ComPtr<ID3D11PixelShader> ps;
     ComPtr<ID3D11BlendState> blend;
-    void setup(RECT bounds, bool top) {
-        init(bounds, top);
+    void setup(RECT bounds, bool top, bool show = true) {
+        init(bounds, top, show);
         string source =
             "static const float2 screen=float2(" + to_string(w) + "," + to_string(h) + ");" + R"(
  Buffer<float4> data:register(t0);

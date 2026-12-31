@@ -29,6 +29,7 @@ struct Application {
                                 to_wstring(d.bounds.right - d.bounds.left) + L" × " +
                                 to_wstring(d.bounds.bottom - d.bounds.top));
         f.hi = int(f.options.size()) - 1;
+        cfg[Monitor] = clamp(cfg[Monitor], 0, f.hi);
     }
     void hotkey() {
         UnregisterHotKey(panel.h, 1);
@@ -82,7 +83,7 @@ struct Application {
     static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         auto &a = *app;
         auto &p = a.panel;
-        if (m == a.taskbar) {
+        if (a.taskbar && m == a.taskbar && h == p.h) {
             a.tray.install();
             a.reset = true;
             return 0;
@@ -92,9 +93,6 @@ struct Application {
             return 1;
         case WM_PAINT:
             p.paint(h);
-            return 0;
-        case WM_APP + 9:
-            a.quit = true;
             return 0;
         case WM_CLOSE:
             ShowWindow(h, SW_HIDE);
@@ -106,7 +104,8 @@ struct Application {
                 a.quit = true;
             return 0;
         case WM_HOTKEY:
-            a.command(5);
+            if (h == p.h && w == 1 && p.hotOK && a.cfg[Hot] != 3)
+                a.command(5);
             return 0;
         case WM_DISPLAYCHANGE:
             a.monitors();
@@ -117,7 +116,7 @@ struct Application {
                 a.reset = true;
             break;
         case WM_DPICHANGED:
-            if (h == p.h) {
+            if (h == p.h && l) {
                 RECT r = *(RECT *)l;
                 SetWindowPos(h, nullptr, r.left, r.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
                 p.resize();
@@ -141,6 +140,8 @@ struct Application {
                 ShowWindow(h, SW_HIDE);
             return 0;
         case trayMessage:
+            if (h != p.h || w != a.tray.n.uID)
+                return 0;
             if (l == WM_LBUTTONUP)
                 a.command(1);
             if (l == WM_RBUTTONUP)
@@ -322,8 +323,40 @@ struct Application {
         DestroyWindow(panel.h);
     }
 };
+// Render one off-screen frame without reading preferences or registering input hooks.
+static int checkGraphics(HINSTANCE inst) {
+    WNDCLASS wc{};
+    wc.hInstance = inst;
+    wc.lpfnWndProc = DefWindowProc;
+    wc.lpszClassName = L"SnowLayer";
+    if (!RegisterClass(&wc))
+        return 1;
+    try {
+        Settings cfg;
+        RECT bounds{0, 0, 640, 360};
+        Renderer renderer;
+        renderer.setup(bounds, false, false);
+        SnowSimulation simulation(cfg, bounds);
+        simulation.sync({{L"test", 0, 340, 640, 1, 0}});
+        simulation.advance(1.0 / 30);
+        simulation.draw(renderer);
+        renderer.present(false);
+        return renderer.device->GetDeviceRemovedReason() == S_OK ? 0 : 1;
+    } catch (...) {
+        return 1;
+    }
+}
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR args, int) {
+    if (!SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32))
+        return 1;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    if (wcscmp(args, L"--check-graphics") == 0) {
+        if (FAILED(CoInitialize(nullptr)))
+            return 1;
+        int result = checkGraphics(inst);
+        CoUninitialize();
+        return result;
+    }
     HANDLE mutex = CreateMutex(nullptr, FALSE, L"Local\\SnowDesktop_1");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         HWND h = FindWindow(L"SnowPanel", L"SnowDesktop");
@@ -333,12 +366,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR args, int) {
         }
         return 0;
     }
-    CoInitialize(nullptr);
-    FILE *log{};
-    auto path = folder() / L"events.log";
-    _wfreopen_s(&log, path.c_str(), L"w", stderr);
+    if (FAILED(CoInitialize(nullptr)))
+        return 1;
     int result = 0;
     try {
+        FILE *log{};
+        auto path = folder() / L"events.log";
+        _wfreopen_s(&log, path.c_str(), L"w", stderr);
         Application a;
         a.create(inst);
         a.run(args);
