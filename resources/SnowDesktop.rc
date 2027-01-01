@@ -1,0 +1,24 @@
+#include <winver.h>
+#include "SnowVersion.h"
+101 ICON "SnowDesktop.ico"
+1 VERSIONINFO
+ FILEVERSION SNOW_FILE_VERSION
+ PRODUCTVERSION SNOW_FILE_VERSION
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "SnowDesktop"
+   VALUE "ProductName", "SnowDesktop"
+   VALUE "FileVersion", SNOW_VERSION
+   VALUE "ProductVersion", SNOW_VERSION
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

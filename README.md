@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" width="100%" alt="SnowDesktop • Interactive snow for Windows">
+  <img src="docs/assets/banner.png" width="100%" alt="SnowDesktop • Six seasons for Windows">
 </p>
 
 <p align="center">
@@ -7,33 +7,41 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/download/v0.1.0/SnowDesktop-v0.1.0-x64.zip"><strong>↓ Download for Windows x64 · ZIP</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/tag/v0.1.0">Pre-release v0.1.0</a>
-  &nbsp; · &nbsp; <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/download/v0.1.0/SHA256SUMS.txt">SHA-256</a>
+  <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/download/v0.4.2/SnowDesktop-v0.4.2-x64.zip"><strong>↓ Download 0.4.2 · Windows x64</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/tag/v0.4.2">Release v0.4.2</a>
+  &nbsp; · &nbsp; <a href="https://github.com/bagdabagda2011-gif/SnowDesktop/releases/download/v0.4.2/SHA256SUMS.txt">SHA-256</a>
 </p>
 
-**SnowDesktop** brings falling snow to your Windows desktop. Let it settle on icons and pile up above the taskbar. Roll a snowball through a drift, toss it at a shortcut, or stack three snowballs to build a snowman.
+**SnowDesktop** brings six interactive effects to your Windows desktop. Snow settles on icons, rain collects in puddles, and a flick of the mouse scatters leaves and petals. The app runs from the system tray and leaves your wallpaper and files untouched.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/roll.gif" width="100%" alt="A rolling snowball leaves a track and knocks over a snowman"></td>
-    <td width="50%"><img src="docs/assets/icon.gif" width="100%" alt="A snowball sticks to the icon, then the snow is brushed off"></td>
+    <td width="50%" align="center"><img width="100%" src="docs/assets/snow.gif" alt="Roll a snowball and knock over a snowman"><br><strong>Snow</strong><br><sub>Roll a snowball and knock over a snowman</sub></td>
+    <td width="50%" align="center"><img width="100%" src="docs/assets/rain.gif" alt="Sweep the pointer through a puddle"><br><strong>Rain</strong><br><sub>Sweep the pointer through a puddle</sub></td>
   </tr>
   <tr>
-    <td align="center"><strong>Roll and throw</strong></td>
-    <td align="center"><strong>Splatter and clear</strong></td>
+    <td width="50%" align="center"><img width="100%" src="docs/assets/autumn.gif" alt="Scatter a pile of fallen leaves"><br><strong>Autumn leaves</strong><br><sub>Scatter a pile of fallen leaves</sub></td>
+    <td width="50%" align="center"><img width="100%" src="docs/assets/sakura.gif" alt="Send petals swirling into the air"><br><strong>Cherry blossoms</strong><br><sub>Send petals swirling into the air</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img width="100%" src="docs/assets/dandelions.gif" alt="Watch seeds float on rising air"><br><strong>Dandelions</strong><br><sub>Watch seeds float on rising air</sub></td>
+    <td width="50%" align="center"><img width="100%" src="docs/assets/fireflies.gif" alt="Move the pointer through a swarm of lights"><br><strong>Fireflies</strong><br><sub>Move the pointer through a swarm of lights</sub></td>
   </tr>
 </table>
 
-<sub>Both clips use the SnowDesktop engine in a test scene with a custom backdrop and a sample icon. Your wallpaper and shortcut images stay unchanged.</sub>
+<sub>All six GIFs show the 0.4.2 engine in test scenes. The landscapes are demonstration backdrops.</sub>
+
+**Switch effects** by right-clicking the tray snowflake and choosing **Сезон** (Season), or open **Общие → Сезон** in settings. Each mode remembers its weather and physics settings. Switching clears the current layer.
 
 ## Getting started
 
-1. Download the ZIP above, extract it and run **SnowDesktop.exe**. No installation, administrator privileges or internet connection are required. The executable is unsigned. To verify the download, compare `Get-FileHash .\SnowDesktop-v0.1.0-x64.zip` in PowerShell with the linked SHA-256 file.
-2. Press **Win + D** to see the desktop. By default, snow falls behind ordinary windows. To let it settle on their top edges, switch to **Поверх окон** in the tray menu.
+If an older copy is running, quit it from the tray first. **All six modes target 60 FPS by default**, even when the mouse is still. Turn on **Производительность → Адаптивный FPS** for the previous idle and battery limits.
+
+1. Download the ZIP above, extract it and run **SnowDesktop.exe**. No installation, administrator privileges or internet connection are required. The executable is unsigned. To verify the download, compare `Get-FileHash .\SnowDesktop-v0.4.2-x64.zip` in PowerShell with the linked SHA-256 file.
+2. Press **Win + D** to see the desktop. By default, snow falls behind ordinary windows. Choose **Поверх окон** in the tray menu to draw above windows. **Накопление на окнах** controls whether material settles on window tops in either mode.
 3. Find the blue snowflake in the system tray, including the hidden icons menu. Left-click for settings. Right-click to pause, clear the snow, switch modes or quit. Closing settings leaves the snow running.
 
-**The app interface is in Russian.** To build a drift quickly, open **Снегопад** (Snowfall), choose **Сильный снегопад** (Heavy snow), then set **Физика → Накопление** (Physics → Accumulation) to 300–400%.
+**The app interface is in Russian.** To build a drift quickly, open **Погода** (Weather), choose **Сильный снегопад** (Heavy snow), then set **Физика → Накопление** (Physics → Accumulation) to 300–400%.
 
 ## Make your first snowball
 
@@ -44,9 +52,9 @@ To build a snowman, place a smaller ball near the center of a larger one. Hold s
 | Default input | Action |
 | --- | --- |
 | Move the pointer | Stir falling snow and carve tracks |
-| Shift + left drag | Gather snow, lift a ball or pick it up again |
+| Shift + left drag | Roll or pick up a snowball, splash water or scatter leaves, petals and seeds |
 | Release the left button | Throw or place the ball |
-| Shift + right-click | Brush snow off an object |
+| Shift + right-click | Clear the material from an object |
 | Ctrl + Shift + left drag | Shovel snow |
 | Ctrl + Alt + S | Toggle interaction |
 
@@ -55,16 +63,16 @@ Change bindings under **Управление** (Controls). If you choose the rig
 <details>
 <summary><strong>Settings preview and menu translations</strong></summary>
 
-![Snowfall controls in the Russian settings window](docs/assets/settings.png)
+![Season-specific controls in the Russian settings window](docs/assets/season-settings.png)
 
 | Menu | What you can change |
 | --- | --- |
-| Общие · General | Desktop or above-windows mode, display, start with Windows |
-| Снегопад · Snowfall | Five weather presets, custom flake size, count, wind and turbulence |
+| Общие · General | Season, overlay placement, window accumulation, display and startup |
+| Погода · Weather | Five weather presets per season, particle size, count, wind and turbulence |
 | Физика · Physics | Gravity, density, stickiness, depth, accumulation and melting |
 | Взаимодействие · Interaction | Throw strength, pointer sensitivity and interaction toggle |
-| Внешний вид · Appearance | Snowman accessories and graphics quality |
-| Производительность · Performance | Frame cap, battery saver, fullscreen pause and diagnostics |
+| Внешний вид · Appearance | Season-specific appearance and graphics quality |
+| Производительность · Performance | Fixed or adaptive frame rate, battery saver, fullscreen pause and diagnostics |
 | Управление · Controls | Mouse buttons, modifier keys and hotkey |
 
 </details>
@@ -74,9 +82,9 @@ Change bindings under **Управление** (Controls). If you choose the rig
 - **Rendering.** A transparent Win32 window uses DirectComposition, Direct3D 11 and instanced HLSL shaders. Flakes vary in shape, depth, rotation and drift. DXGI requests a low-power adapter.
 - **Physics.** A fixed 120 Hz step drives particles, snowballs and height fields. Steep slopes shed material. Snow falls when its support disappears. The simulation supports up to 48 snowballs and 2,048 secondary particles.
 - **Windows integration.** Shell COM interfaces supply real icon positions and identities. Window events and DWM bounds track visible surfaces. The app draws its own overlay without editing desktop files.
-- **Power use.** The default caps are 25 FPS at rest, 60 FPS during interaction and 20 FPS on battery. Fullscreen applications can pause the simulation. Diagnostics show the frame interval and object counts.
+- **Power use.** The default target is 60 FPS at rest and during interaction, even on battery. Enable **Адаптивный FPS** in **Производительность** to restore the previous 25 FPS idle cap and separate active limit. In adaptive mode you can also cap battery use at 20 FPS. Fullscreen applications can pause the simulation. Diagnostics show the frame interval and object counts.
 
-In one 36-second run at 1920×1080 on Intel UHD, the app used about **56 MiB** of working memory and rendered **25 FPS at rest** and **59–60 FPS during simulated motion**. Battery limiting was disabled for that run. See the [raw measurements](Measurements.txt) and [test notes in Russian](TESTS.md) for scope and limitations.
+The [0.4.2 test notes](TESTS.md) cover fixed and adaptive frame pacing. The [six-mode benchmark](docs/season-benchmark.csv) is an earlier offscreen measurement. See the [architecture guide](docs/Architecture.md) for the simulation and rendering pipeline.
 
 ## Local data
 
@@ -94,9 +102,9 @@ This builds Release, runs CTest and copies the portable files to `portable\`. Cl
 
 | Command | What it does |
 | --- | --- |
-| `build\PhysicsTests.exe` | Run standalone physics and startup-entry tests |
+| `build\PhysicsTests.exe` | Run standalone tests. Add `--soak` for 60 season changes and 900 simulated seconds |
 | `build\PhysicsTests.exe --shell` | Simulate a throw using the current desktop layout. Requires visible icons and space for a throw. Does not move the pointer or files |
-| `SnowDesktop.exe --check-graphics` | Render one hidden frame without loading preferences or registering input hooks. Exit code 0 means success |
+| `SnowDesktop.exe --check-graphics` | Render one hidden frame per season without loading preferences or registering input hooks. Exit code 0 means success |
 | `SnowDesktop.exe --settings` | Open settings at launch |
 | `SnowDesktop.exe --profile` | Run for 36 seconds with simulated motion in the second half and fullscreen pause disabled |
 | `SnowDesktop.exe --profile-full` | Also disable the battery cap for this run. Exit the normal instance before profiling |
